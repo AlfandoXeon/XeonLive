@@ -1,0 +1,12 @@
+{
+  "app_name": "XeonLive",
+  "host": "0.0.0.0",
+  "port": 8080,
+  "share_path": "E:\\kontenn\\video endorse",
+  "upload_path": "E:\\kontenn\\mentahan bahann",
+  "auto_create_dirs": true,
+  "show_hidden_files": false,
+  "max_upload_mb": 4096,
+  "log_file": "E:\\kontenn\\LiveServerKonten\\log.json",
+  "max_log_entries": 1000
+}

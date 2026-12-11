@@ -1,0 +1,26 @@
+Jadi begini..
+saya  ingin membuat sebuah aplikasi live server ( lebih tepatnya  ) tempat untuk berbagi file ke jaringan lokal menggunakan python http.server
+untuk path saya mau default nya dari PC ini E:\kontenn\video endorse
+nah kalau menggunakan python -m http.server 8080 pada path tersebut, kan tampilan di device lain amsih basic banget kan? baawn python..
+
+nah kalau yang ini saya mau lebih bagus, ada html, css, dan js nya juga serta sesponsive
+jadi tujuannya adalah supaya saya bisa berbagi file ke jaringan lokal melalui http dan browser..
+
+Untuk bahasa pemrograman = full python menggunakan http server atau flask gitu//
+(pilihlah rekomendasi anda)
+
+arsitektur: MVC DAN OOP
+tambahkan config untuk konfigurasi path default nya..
+
+untuk design dan fitur, seperti media local sharing biasa gitu lah wkkw//
+untuk design: saya mau warna blue light ( seperti brimo kwkw ) dan tidak AI slop//
+Nama aplikasi: XeonLive
+design responsive dan support all device
+
+
+dan tambahkan fitur upload ( jadi device lainmisalnya HP bisa upload file juga)
+default path untuk upload ada di E:\kontenn\mentahan bahann
+desig
+
+
+jadi silahkan anda buat

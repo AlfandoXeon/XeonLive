@@ -1,0 +1,266 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <title>{{ app_name }} - Berbagi File Jaringan Lokal</title>
+  <link rel="icon" type="image/png" href="{{ url_for('static', filename='img/icon.png') }}">
+  <link rel="apple-touch-icon" href="{{ url_for('static', filename='img/icon.png') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/app.css') }}">
+</head>
+<body
+  data-app-name="{{ app_name }}"
+  data-share-path="{{ share_path }}"
+  data-max-upload-mb="{{ max_upload_mb }}"
+>
+  <header class="topbar">
+    <div class="container topbar-inner">
+      <div class="brand">
+        <span class="brand-logo-wrap">
+          <img src="{{ url_for('static', filename='img/icon.png') }}" alt="{{ app_name }}" class="brand-logo">
+        </span>
+        <div class="brand-text">
+          <h1 class="brand-name">{{ app_name }}</h1>
+          <span class="brand-sub">Server Berbagi File LAN</span>
+        </div>
+      </div>
+
+      <div class="topbar-actions">
+        <button type="button" class="btn btn-light-outline" id="openNetworkBtn">
+          Alamat LAN
+        </button>
+        <button type="button" class="btn btn-accent" id="openUploadBtn">
+          Unggah File
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main class="container main-content">
+    <section class="context-bar" aria-label="Informasi folder aktif">
+      <div class="context-info">
+        <div class="context-heading-row">
+          <h2 id="workspaceTitle">File Share</h2>
+          <span class="count-pill" id="summaryBadge">Memuat...</span>
+        </div>
+        <p class="context-path" id="workspaceRootPath" title="{{ share_path }}">{{ share_path }}</p>
+      </div>
+
+      <div class="context-actions">
+        <button type="button" class="btn btn-secondary" id="refreshBtn">
+          Segarkan
+        </button>
+      </div>
+    </section>
+
+    <section class="toolbar" aria-label="Navigasi dan filter file">
+      <nav class="breadcrumb" id="breadcrumbNav" aria-label="Lokasi folder">
+        <button type="button" class="crumb-btn is-current" data-path="">Root</button>
+      </nav>
+
+      <div class="toolbar-controls">
+        <div class="search-field">
+          <label for="searchInput" class="sr-only">Cari nama file atau folder</label>
+          <input
+            type="search"
+            id="searchInput"
+            placeholder="Cari nama file di folder ini..."
+            autocomplete="off"
+          >
+        </div>
+
+        <div class="control-group">
+          <label for="sortSelect" class="sr-only">Urutkan berdasarkan</label>
+          <select id="sortSelect" class="select-input">
+            <option value="name:asc">Nama (A-Z)</option>
+            <option value="name:desc">Nama (Z-A)</option>
+            <option value="modified:desc">Terbaru</option>
+            <option value="size:desc">Ukuran Terbesar</option>
+            <option value="type:asc">Jenis File</option>
+          </select>
+
+          <div class="view-toggle" role="group" aria-label="Mode tampilan">
+            <button type="button" class="view-btn is-active" id="viewListBtn" data-view="list" aria-pressed="true">
+              Daftar
+            </button>
+            <button type="button" class="view-btn" id="viewGridBtn" data-view="grid" aria-pressed="false">
+              Grid
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="browser-surface" aria-live="polite">
+      <div class="state-box is-hidden" id="loadingState">
+        <div class="spinner" aria-hidden="true"></div>
+        <p class="state-title">Memuat daftar file...</p>
+        <p class="state-desc">Membaca isi direktori dari komputer server.</p>
+      </div>
+
+      <div class="state-box is-hidden" id="errorState" role="alert">
+        <p class="state-title" id="errorTitle">Gagal memuat folder</p>
+        <p class="state-desc" id="errorMessage">Terjadi gangguan saat membaca direktori.</p>
+        <button type="button" class="btn btn-primary" id="retryBtn">Coba Lagi</button>
+      </div>
+
+      <div class="state-box is-hidden" id="emptyState">
+        <p class="state-title" id="emptyTitle">Folder masih kosong</p>
+        <p class="state-desc" id="emptyMessage">Belum ada file atau subfolder di lokasi ini.</p>
+        <div class="state-actions" id="emptyActions"></div>
+      </div>
+
+      <div class="file-list" id="fileContainer" data-view="list"></div>
+    </section>
+  </main>
+
+  <nav class="mobile-bottom-nav" aria-label="Navigasi utama mobile">
+    <button type="button" class="bottom-nav-btn is-active" data-mobile-action="share">
+      <span class="bottom-nav-icon" aria-hidden="true">
+        <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2">
+          <path d="M3 7a2 2 0 0 1 2-2h5l2 2h7a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V7z"/>
+        </svg>
+      </span>
+      <span>File Share</span>
+    </button>
+
+    <button type="button" class="bottom-nav-btn" data-mobile-action="upload-modal">
+      <span class="bottom-nav-icon" aria-hidden="true">
+        <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2">
+          <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+          <polyline points="17 8 12 3 7 8"/>
+          <line x1="12" y1="3" x2="12" y2="15"/>
+        </svg>
+      </span>
+      <span>Unggah</span>
+    </button>
+
+    <button type="button" class="bottom-nav-btn" data-mobile-action="network">
+      <span class="bottom-nav-icon" aria-hidden="true">
+        <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2">
+          <circle cx="12" cy="12" r="9"/>
+          <line x1="3" y1="12" x2="21" y2="12"/>
+          <path d="M12 3a14 14 0 0 1 0 18"/>
+          <path d="M12 3a14 14 0 0 0 0 18"/>
+        </svg>
+      </span>
+      <span>Alamat LAN</span>
+    </button>
+  </nav>
+
+  <!-- Modal Upload -->
+  <div class="modal-backdrop is-hidden" id="uploadModal" role="dialog" aria-modal="true" aria-labelledby="uploadModalTitle">
+    <div class="modal-card">
+      <div class="modal-header">
+        <div>
+          <h3 id="uploadModalTitle">Unggah File ke PC</h3>
+          <p class="modal-subtitle">File akan disimpan ke folder upload privat di PC. Isi folder tidak ditampilkan.</p>
+        </div>
+        <button type="button" class="icon-close-btn" data-close-modal="uploadModal" aria-label="Tutup dialog unggah">
+          &times;
+        </button>
+      </div>
+
+      <div class="modal-body">
+        <div class="dropzone" id="uploadDropzone" tabindex="0" role="button" aria-label="Pilih atau seret file ke sini">
+          <p class="dropzone-title">Pilih file dari perangkat ini atau seret ke sini</p>
+          <p class="dropzone-hint">Mendukung video, foto, audio, dokumen, dan banyak file sekaligus. Maksimal {{ max_upload_mb }} MB per pengiriman.</p>
+          <input type="file" id="uploadFileInput" multiple class="sr-only">
+          <button type="button" class="btn btn-secondary" id="pickFilesBtn">Pilih File</button>
+        </div>
+
+        <div class="selected-files is-hidden" id="selectedFilesBox">
+          <div class="selected-header">
+            <span id="selectedFilesCount">0 file dipilih</span>
+            <button type="button" class="text-btn" id="clearFilesBtn">Bersihkan</button>
+          </div>
+          <p class="selected-hint">Anda dapat langsung mengubah nama file di bawah sebelum mengunggah.</p>
+          <ul class="selected-list" id="selectedFilesList"></ul>
+        </div>
+
+        <div class="upload-progress is-hidden" id="uploadProgressBox">
+          <div class="progress-meta">
+            <span id="uploadProgressLabel">Mengunggah...</span>
+            <span id="uploadProgressPercent">0%</span>
+          </div>
+          <div class="progress-track">
+            <div class="progress-fill" id="uploadProgressFill" style="width: 0%"></div>
+          </div>
+        </div>
+
+        <div class="form-feedback is-hidden" id="uploadFeedback" role="status"></div>
+
+        <div class="conflict-actions is-hidden" id="conflictActionsBox">
+          <button type="button" class="btn btn-secondary" id="autoRenameUploadBtn">
+            Ganti Nama Otomatis &amp; Unggah
+          </button>
+        </div>
+      </div>
+
+      <div class="modal-footer">
+        <button type="button" class="btn btn-secondary" data-close-modal="uploadModal" id="cancelUploadBtn">Batal</button>
+        <button type="button" class="btn btn-primary" id="startUploadBtn" disabled>Mulai Unggah</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal Alamat LAN -->
+  <div class="modal-backdrop is-hidden" id="networkModal" role="dialog" aria-modal="true" aria-labelledby="networkModalTitle">
+    <div class="modal-card modal-card-sm">
+      <div class="modal-header">
+        <div>
+          <h3 id="networkModalTitle">Akses dari Perangkat Lain</h3>
+          <p class="modal-subtitle">Pastikan HP atau laptop terhubung ke Wi-Fi yang sama.</p>
+        </div>
+        <button type="button" class="icon-close-btn" data-close-modal="networkModal" aria-label="Tutup dialog alamat jaringan">
+          &times;
+        </button>
+      </div>
+      <div class="modal-body">
+        <ul class="endpoint-list" id="endpointList">
+          {% for ep in endpoints %}
+          <li class="endpoint-item">
+            <div class="endpoint-meta">
+              <span class="endpoint-url">{{ ep.url }}</span>
+              {% if ep.is_primary %}
+              <span class="endpoint-tag">Utama</span>
+              {% endif %}
+            </div>
+            <button type="button" class="btn btn-secondary btn-sm copy-url-btn" data-copy-url="{{ ep.url }}">
+              Salin
+            </button>
+          </li>
+          {% endfor %}
+        </ul>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-primary" data-close-modal="networkModal">Selesai</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal Preview Media -->
+  <div class="modal-backdrop is-hidden" id="previewModal" role="dialog" aria-modal="true" aria-labelledby="previewTitle">
+    <div class="modal-card modal-card-lg">
+      <div class="modal-header">
+        <div class="preview-heading">
+          <h3 id="previewTitle">Pratinjau File</h3>
+          <p class="modal-subtitle" id="previewMeta"></p>
+        </div>
+        <button type="button" class="icon-close-btn" data-close-modal="previewModal" aria-label="Tutup pratinjau">
+          &times;
+        </button>
+      </div>
+      <div class="modal-body preview-stage" id="previewStage"></div>
+      <div class="modal-footer">
+        <a href="#" class="btn btn-secondary" id="previewOpenTabLink" target="_blank" rel="noopener">Buka Tab Baru</a>
+        <a href="#" class="btn btn-primary" id="previewDownloadLink" download>Unduh File</a>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast-region" id="toastRegion" aria-live="polite" aria-atomic="true"></div>
+
+  <script src="{{ url_for('static', filename='js/app.js') }}" defer></script>
+</body>
+</html>
